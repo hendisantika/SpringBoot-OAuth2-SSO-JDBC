@@ -1,22 +1,108 @@
 version: 2
+
 updates:
+  # ---------------------------------------------------------------------------
+  # Maven: OAuth2 / OIDC Authorization Server
+  # ---------------------------------------------------------------------------
   - package-ecosystem: maven
     directory: "/spring-security-sso-auth-server"
     schedule:
-      interval: daily
-      time: '05:00'
+      interval: weekly
+      day: sunday
+      time: "05:00"
       timezone: Asia/Jakarta
     open-pull-requests-limit: 10
-  
+    target-branch: master
+    labels:
+      - dependencies
+      - java
+      - auth-server
+    assignees:
+      - hendisantika
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: scope
+    groups:
+      spring-boot:
+        patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.security:*"
+          - "org.springframework:*"
+      database:
+        patterns:
+          - "com.mysql:*"
+          - "com.h2database:*"
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "*-maven-plugin"
+    ignore:
+      # Spring Boot major upgrades need a manual migration
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: [ "version-update:semver-major" ]
+
+  # ---------------------------------------------------------------------------
+  # Maven: SSO client UI
+  # ---------------------------------------------------------------------------
   - package-ecosystem: maven
     directory: "/spring-security-sso-ui"
     schedule:
-      interval: daily
-      time: '05:00'
+      interval: weekly
+      day: sunday
+      time: "05:00"
       timezone: Asia/Jakarta
     open-pull-requests-limit: 10
-    
-  - package-ecosystem: "github-actions"
+    target-branch: master
+    labels:
+      - dependencies
+      - java
+      - ui
+    assignees:
+      - hendisantika
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: scope
+    groups:
+      spring-boot:
+        patterns:
+          - "org.springframework.boot:*"
+          - "org.springframework.security:*"
+          - "org.springframework:*"
+      thymeleaf:
+        patterns:
+          - "org.thymeleaf*"
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "*-maven-plugin"
+    ignore:
+      # Spring Boot major upgrades need a manual migration
+      - dependency-name: "org.springframework.boot:spring-boot-starter-parent"
+        update-types: [ "version-update:semver-major" ]
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions used by the workflows in .github/workflows
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: weekly
+      day: sunday
+      time: "05:00"
+      timezone: Asia/Jakarta
+    open-pull-requests-limit: 5
+    target-branch: master
+    labels:
+      - dependencies
+      - github_actions
+    assignees:
+      - hendisantika
+    commit-message:
+      prefix: "ci(deps)"
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"
