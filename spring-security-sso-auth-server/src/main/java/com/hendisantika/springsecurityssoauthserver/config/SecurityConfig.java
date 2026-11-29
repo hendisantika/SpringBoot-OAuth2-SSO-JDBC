@@ -1,13 +1,13 @@
 package com.hendisantika.springsecurityssoauthserver.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
 
 import javax.sql.DataSource;
 
@@ -17,48 +17,35 @@ import javax.sql.DataSource;
  * User: hendisantika
  * Email: hendisantika@gmail.com
  * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
  * Date: 07/05/20
  * Time: 05.14
+ * <p>
+ * The OAuth2 / OIDC authorization server endpoints and the form login are auto-configured by
+ * Spring Boot (see {@code spring.security.oauth2.authorizationserver.*} in application.yml).
+ * This class only supplies the JDBC backed users and the password encoder.
  */
-@Configuration
-@Order(1)
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+@Configuration(proxyBeanMethods = false)
+public class SecurityConfig {
 
-    @Autowired
-    private DataSource dataSource;
-
-    @Override
-    protected void configure(HttpSecurity http) throws Exception { // @formatter:off
-        http.requestMatchers()
-                .antMatchers("/login", "/oauth/authorize")
-                .and()
-                .authorizeRequests()
-                .anyRequest()
-                .authenticated()
-                .and()
-                .formLogin()
-                .usernameParameter("username").passwordParameter("password")
-                .permitAll()
-                .and().csrf().disable();
-    } // @formatter:on
-
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception { // @formatter:off
-//        auth.inMemoryAuthentication()
-//            .withUser("henry")
-//            .password(passwordEncoder().encode("123"))
-//            .roles("USER");
-
-        auth.jdbcAuthentication().dataSource(dataSource)
-                .usersByUsernameQuery("select username, password, enabled"
-                        + " from users where username=?")
-                .authoritiesByUsernameQuery("select username, authority "
-                        + "from authorities where username=?")
-                .passwordEncoder(passwordEncoder());
-    } // @formatter:on
-
+    /**
+     * Users are loaded from the {@code users} and {@code authorities} tables
+     * (default Spring Security JDBC schema).
+     */
     @Bean
-    public BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public UserDetailsService userDetailsService(DataSource dataSource) {
+        return new JdbcUserDetailsManager(dataSource);
+    }
+
+    /**
+     * Delegating encoder so client secrets may use an {@code {id}} prefix (e.g. {@code {noop}}),
+     * while raw BCrypt hashes stored in the {@code users} table keep working.
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        DelegatingPasswordEncoder encoder =
+                (DelegatingPasswordEncoder) PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        encoder.setDefaultPasswordEncoderForMatches(new BCryptPasswordEncoder());
+        return encoder;
     }
 }
