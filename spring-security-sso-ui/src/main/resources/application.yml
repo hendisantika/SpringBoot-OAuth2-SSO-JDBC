@@ -6,17 +6,27 @@ server:
       cookie:
         name: UISESSION
 
-security:
-  basic:
-    enabled: false
-  oauth2:
-    client:
-      clientId: SampleClientId
-      clientSecret: secret
-      accessTokenUri: http://localhost:8080/auth/oauth/token
-      userAuthorizationUri: http://localhost:8080/auth/oauth/authorize
-    resource:
-      userInfoUri: http://localhost:8080/auth/user/me
 spring:
   thymeleaf:
     cache: false
+  security:
+    oauth2:
+      client:
+        registration:
+          sso:
+            provider: sso
+            client-id: SampleClientId
+            client-secret: secret
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+        provider:
+          sso:
+            authorization-uri: http://localhost:8080/auth/oauth2/authorize
+            token-uri: http://localhost:8080/auth/oauth2/token
+            jwk-set-uri: http://localhost:8080/auth/oauth2/jwks
+            user-info-uri: http://localhost:8080/auth/userinfo
+            user-name-attribute: sub
